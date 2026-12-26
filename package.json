@@ -1,0 +1,24 @@
+{
+  "name": "stardust",
+  "version": "1.0.0",
+  "description": "An immersive cosmic gravity game built with Three.js, WebGL2 and TypeScript.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [],
+  "author": "Soo Wai Lun",
+  "license": "SEE LICENSE IN LICENSE",
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.170.0",
+    "typescript": "^7.1.2",
+    "vite": "^5.4.21",
+    "vite-plugin-singlefile": "^2.3.4"
+  },
+  "private": true,
+  "type": "module"
+}
