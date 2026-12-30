@@ -28,8 +28,8 @@ export class UI {
           <button data-go="surv">${T('生存模式', 'Survival')}</button>
           <button data-go="zen">${T('自由星尘', 'Zen Mode')}</button>
           <button data-go="sandbox">${T('宇宙沙盒', 'Sandbox')}</button>
-          <button data-act="settings">${T('设置', 'Settings')}</button>
         </nav>
+        <div class="quick"><button data-act="help">${T('玩法教学','How to play')}</button><button data-act="language">${T('English','中文')}</button><button data-act="settings">${T('设置','Settings')}</button></div>
         <p class="rec">${T('进化最高分', 'Evolution best')} <b>${records.bestEvo}</b> · ${T('生存最高分', 'Survival best')} <b>${records.bestSurv}</b> · ${T('最长生存', 'Longest')} <b>${fmt(records.longest)}</b></p>
       </div>
     </section>
@@ -77,9 +77,71 @@ export class UI {
     this.showMode(this.g.mode);
   }
 
+  guide(page = isTouch ? 1 : 0) {
+    const tabs = [T('键鼠','Desktop'),T('触屏','Touch'),T('技能','Skills'),T('模式','Modes')];
+    const rows: string[][][] = [
+      [
+        [T('移动鼠标','Move'),T('引导星核。沿着星尘密集的路线移动，避开弹幕。','Steer the core through dust and away from incoming fire.')],
+        [T('按住左键','Hold left'),T('吸入星尘并蓄力。','Pull dust inward and charge your pulse.')],
+        [T('松开左键','Release'),T('蓄力至少 0.4 秒，等敌人靠近再松手释放脉冲。','Charge for at least 0.4s, then release near enemies to fire a pulse.')],
+        [T('按住右键','Hold right'),T('推开威胁。战斗中会消耗能量。','Repel threats. This drains energy in combat.')],
+        [T('滚轮','Wheel'),T('缩放视野。拉远能更早看到威胁。','Zoom out to spot threats earlier, or in for detail.')],
+        ['Space',T('沿移动方向跃迁，消耗 18 能量。快被击中时用可触发完美闪避。','Dash along your path for 18 energy. Dash just before impact for a perfect dodge.')],
+        ['Q / E',T('切换到上一个 / 下一个阵型。','Switch to the previous / next formation.')],
+        ['1 – 7',T('直接切换阵型，战斗中自动施放就绪的技能。详见「技能」。','Select a formation and cast its ready combat skill. See Skills for each key.')],
+        ['R',T('冷却结束后释放当前进化阶段的终极技能。','Use your current stage’s ultimate when ready.')],
+        ['1 / 2 / 3',T('升级时从左到右选择一张卡。','At level-up, pick the first, second or third upgrade.')],
+        ['Esc / P',T('暂停或继续。教学中可返回。','Pause or resume. In this guide, go back.')],
+        ['K',T('打开或关闭教学。战斗会暂停。','Open or close this guide. Play pauses while you read.')],
+        ['H',T('隐藏或恢复界面。','Hide or restore the interface.')],
+        ['F',T('切换全屏。','Toggle fullscreen.')],
+        ['Enter',T('自由星尘模式中，提交输入的文字。','In Zen, submit your text to shape the dust.')],
+        ['`',T('显示或隐藏性能数据。','Toggle the performance monitor.')]
+      ], [
+        [T('拖动','Drag'),T('在空白处拖动，引导星核收集星尘。','Drag across open space to lead the core through dust.')],
+        [T('长按','Hold'),T('按住约 0.22 秒开始吸引星尘并蓄力。','Hold for about 0.22 seconds to start gathering and charging.')],
+        [T('抬手','Lift'),T('按住约 0.7 秒再抬手，释放脉冲震开敌人。','Hold about 0.7s in total, then lift to pulse nearby enemies away.')],
+        [T('双指捏合','Pinch'),T('用两指缩放视野。','Move two fingers together or apart to zoom.')],
+        [T('斥力','Repel'),T('按住推开威胁，松开停止。','Hold to push threats away. Lift to stop.')],
+        [T('跃迁','Dash'),T('快被击中时点按闪避，消耗 18 能量。','Tap just before impact to dodge for 18 energy.')],
+        [T('阵型','Form'),T('切换到下一个阵型。点技能栏可直接选择。','Cycle forward or tap a specific skill in the bar.')],
+        [T('终极','Ult'),T('战斗中就绪后点按释放大招。','Tap when ready to fire your combat ultimate.')],
+        [T('升级卡','Cards'),T('升级时点一张卡，立即强化。','Tap one card to apply an upgrade.')],
+        ['❚❚ / ☰',T('打开暂停菜单查看教学或切换语言。沉浸模式下点右上角恢复界面。','Pause for help or language options. Tap the top right to restore hidden controls.')]
+      ], [
+        ...SKILLS.map(([cn,en,c,e,cd],i) => [String(i+1)+' · '+T(cn,en), T(c,e)+' · '+cd+T(' 秒','s')]),
+        [T('连招','Chain'),T('连续切换不同技能提高倍率。冷却结束后，可再按当前技能键。','Chain different skills for a multiplier. Press the same key again after cooldown to recast.')],
+        [T('奇点','Singularity'),T('切换到 7 需至少 25 能量，持续消耗能量。','Switching to 7 requires 25 energy and drains it over time.')]
+      ], [
+        [T('开始进化','Evolve'),T('吸收星尘成长，升级时选卡。先用 2 聚敌，再用 3 清弹，挑战首领。','Gather dust and choose upgrades. Try 2 to pull enemies in, then 3 to clear bolts. Take on bosses as you evolve.')],
+        [T('生存模式','Survival'),T('尽量活得更久。保留 18 能量用于闪避，危急时用 1 回血。','Stay alive as long as possible. Save 18 energy for a dash and use 1 to heal.')],
+        [T('自由星尘','Zen Mode'),T('展开面板选造型和颜色，调整引力。输入文字后点「聚合」。点沉浸模式隐藏界面。','Expand the panel, pick a shape and color, then tune gravity. Type a word and press Form. Immersive hides the interface.')],
+        [T('宇宙沙盒','Sandbox'),T('选天体后点空白处放置，选中工具时右键删除附近天体。选「引力手」恢复引力操作。','Select a body and tap to place it. With a body selected, right-click to remove one. Hand restores gravity controls.')],
+        [T('模拟','Physics'),T('调整时间、引力和核心质量。提高轨道速度或阻尼，观察轨迹变化。','Tune time, gravity and core mass. Raise orbit speed or damping to see paths change.')],
+        [T('外观','Visuals'),T('调整粒子数量、尾迹、发光和配色。','Adjust particle count, trail length, glow and color.')],
+        [T('场景','Scene'),T('暂停或继续模拟。保存当前布局，载入上次保存的场景，或重置重来。','Pause or play the simulation. Save your layout, load your last save or reset the scene.')]
+      ]
+    ];
+    this.open(`<div class="box manual" data-page="${page}">
+      <div class="guidebar"><button data-act="back">${T('返回','Back')}</button><strong>${T('玩法教学','How to play')}</strong><button data-act="language">${T('English','中文')}</button></div>
+      <div class="guidetabs">${tabs.map((t,i)=>`<button data-act="guide${i}" aria-pressed="${page===i}">${t}</button>`).join('')}</div>
+      <div class="guidebody" tabindex="0">${rows[page].map(([key,desc])=>`<div><kbd>${key}</kbd><span>${desc}</span></div>`).join('')}</div></div>`, 'dim');
+    $('#modal .guidebody').focus();
+  }
+
   private act(a: string) {
     const g = this.g;
-    if (a === 'settings') this.settingsPanel(g.mode !== 'title');
+    if (a === 'language') {
+      const page = document.querySelector<HTMLElement>('.manual')?.dataset.page;
+      settings.lang = settings.lang === 'en' ? 'zh' : 'en';
+      saveSettings(); this.build();
+      if (page !== undefined) this.guide(+page);
+      else if (g.paused) this.pauseMenu();
+    }
+    else if (a === 'help') this.guide();
+    else if (a.startsWith('guide')) this.guide(+a.slice(5));
+    else if (a === 'back') g.paused ? this.pauseMenu() : this.closeModal();
+    else if (a === 'settings') this.settingsPanel(g.mode !== 'title');
     else if (a === 'pause') this.a.pause();
     else if (a === 'resume') this.a.resume();
     else if (a === 'menu') this.a.menu();
@@ -99,6 +161,7 @@ export class UI {
     $('#menu').hidden = m !== 'title';
     const combat = m === 'evo' || m === 'surv';
     $('#hud').hidden = !combat || this.hidden;
+    $('#t-ult').hidden = !combat;
     $('#touch').hidden = !(isTouch && (combat || m === 'zen')) || this.hidden;
     $('#zen').hidden = m !== 'zen' || this.hidden;
     $('#sandbox').hidden = m !== 'sandbox' || this.hidden;
@@ -163,8 +226,9 @@ export class UI {
     const g = this.g, list = [...g.picks].map(([id, n]) => { const u = UPGRADES.find((x) => x.id === id)!; return `<span style="--c:${RARITY[u.r][2]}" title="${T(u.d[0], u.d[1])}">${T(u.n[0], u.n[1])}${n > 1 ? ' ×' + n : ''}</span>`; }).join('');
     this.open(`<div class="box"><h3>${T('已暂停', 'Paused')}</h3>${list ? `<div class="chips">${list}</div>` : ''}<div class="col">
       <button data-act="resume" class="primary">${T('继续', 'Resume')}</button>${g.combat ? `<button data-act="restart">${T('重新开始', 'Restart')}</button>` : ''}
+      <div class="quick"><button data-act="help">${T('玩法教学','How to play')}</button><button data-act="language">${T('English','中文')}</button></div>
       <button data-act="settings">${T('设置', 'Settings')}</button><button data-act="fullscreen">${T('全屏 (F)', 'Fullscreen (F)')}</button><button data-act="menu">${T('返回主菜单', 'Main menu')}</button></div>
-      <p class="small">${T('左键 引力 / 松开 脉冲 · 右键 斥力 · 空格 跃迁 · Q/E 1–7 阵型 · R 终极 · 滚轮 镜头 · H 隐藏界面', 'LMB gravity / release pulse · RMB repel · Space dash · Q/E 1–7 formations · R ultimate · wheel zoom · H hide HUD')}</p></div>`, 'dim');
+      </div>`, 'dim');
   }
   settingsPanel(inGame: boolean) {
     const opt = (k: string, label: string) => `<label class="tg"><input type="checkbox" data-k="${k}" ${(settings as any)[k] ? 'checked' : ''}>${label}</label>`;

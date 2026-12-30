@@ -129,6 +129,13 @@ function boot() {
     if ((e.target as HTMLElement).tagName === 'INPUT') return;
     snd.unlock();
     const k = e.code;
+    if (['Escape','KeyP','KeyK'].includes(k) && document.querySelector('#modal:not([hidden]) .manual')) {
+      e.preventDefault(); if (!e.repeat) game.paused ? ui.pauseMenu() : ui.closeModal(); return;
+    }
+    if (k === 'KeyK' && !e.repeat && !e.ctrlKey && !e.metaKey && !game.choosing && !game.over && game.mode !== 'intro') {
+      if (game.mode !== 'title' && !game.paused) actions.pause();
+      ui.guide(); return;
+    }
     if (k === 'Space') e.preventDefault();
     if (e.repeat) return;
     if (k === 'Escape' || k === 'KeyP') { if (game.paused) actions.resume(); else if (game.mode === 'title') ui.closeModal(); else actions.pause(); return; }

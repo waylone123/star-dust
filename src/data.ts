@@ -6,7 +6,7 @@ export type Records = { bestEvo: number; bestSurv: number; longest: number; wins
 const read = <T>(k: string, d: T): T => { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') }; } catch { return d; } };
 export const write = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable */ } };
 const coarse = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
-export const settings: Settings = read<Settings>('stardust.settings', { lang: 'zh', quality: 'auto', master: 0.7, sfx: 0.8, music: 0.5, mute: false,
+export const settings: Settings = read<Settings>('stardust.settings', { lang: 'en', quality: 'auto', master: 0.7, sfx: 0.8, music: 0.5, mute: false,
   shake: true, reduceMotion: false, lowFlash: false, trails: true, debug: false, tutorialDone: false });
 export const records: Records = read<Records>('stardust.records', { bestEvo: 0, bestSurv: 0, longest: 0, wins: 0 });
 export const saveSettings = () => write('stardust.settings', settings);
